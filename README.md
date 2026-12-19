@@ -1,3 +1,6 @@
+> [!NOTE]
+> Versions before 1.0.0 are pre-release software and may change.
+
 # simplicial-toolkit-meshop
 
 The optional triangle-mesh toolkit for [Paperboat](https://github.com/paperboatlab/paperboat): mesh
