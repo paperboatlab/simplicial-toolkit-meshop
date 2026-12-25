@@ -2,6 +2,8 @@
 #include <memory>
 #include <string>
 
+#include <paperboat/toolkit/output.hpp>
+
 #include "meshop/meshop_shared.hpp"
 
 namespace paperboat::toolkit::meshop {
@@ -14,7 +16,7 @@ class Save final : public Block {
   Values step(const Context&, const Values& in) override {
     const Poly* mesh = mesh_in(in, "mesh");
     if (!mesh) return {};
-    save(*mesh, file_);
+    save(*mesh, output_file(file_));  // where the station may write it
     return {{"saved", 1.0}, {"path", file_}};
   }
 
