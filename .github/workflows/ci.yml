@@ -10,52 +10,59 @@ on:
 
 jobs:
   build:
+    name: Build meshop toolkit against simplicial
     runs-on: ubuntu-24.04
     steps:
+      # Simplicial's engine is public (paperboatlab/simplicial): no token, so this always builds.
       - uses: actions/checkout@v4
-
       - uses: actions/checkout@v4
         with:
-          repository: paperboatlab/paperboat-legacy
-          ref: dev
-          path: paperboat
-
-      - name: Install
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends ninja-build
-
+          repository: paperboatlab/simplicial
+          ref: main
+          path: simplicial
+      - name: Install build tools
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ninja-build cmake g++
       - name: Build and test
         run: |
           cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release \
-            -DPAPERBOAT_SOURCE_DIR="$GITHUB_WORKSPACE/paperboat" \
+            -DPAPERBOAT_SOURCE_DIR="$GITHUB_WORKSPACE/simplicial" \
             -DPAPERBOAT_WITH_SUNDIALS=OFF
           cmake --build build
-          ctest --test-dir build --output-on-failure
+          ctest --test-dir build --output-on-failure --no-tests=error
 
-  # The path a user takes (paperboatlab/paperboat#354): paperboat installed as a release (shared engine and
-  # SDK), then `paperboat toolkit install` builds this toolkit as a plugin against it. No engine checkout.
+  # The path a user takes (paperboatlab/paperboat#354): Simplicial installed as a release (its engine and SDK),
+  # then `toolkit install` builds this toolkit as a plugin against it. No engine checkout.
   plugin:
-    name: Install as a plugin on an installed paperboat
+    name: Install as a plugin on an installed simplicial
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/checkout@v4
         with:
-          repository: paperboatlab/paperboat-legacy
-          ref: dev
-          path: paperboat
+          repository: paperboatlab/simplicial
+          ref: main
+          path: simplicial
       - name: Install build tools
-        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ninja-build cmake g++ git 
-      - name: paperboat, installed as a release would be
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ninja-build cmake g++ git
+      - name: simplicial's engine, installed as a release would be
         run: |
-          cmake -S paperboat/engine -B "$RUNNER_TEMP/pb-build" -G Ninja -DCMAKE_BUILD_TYPE=Release -DPAPERBOAT_BUILD_TESTS=OFF
+          cmake -S simplicial/engine -B "$RUNNER_TEMP/pb-build" -G Ninja -DCMAKE_BUILD_TYPE=Release -DPAPERBOAT_BUILD_TESTS=OFF
           cmake --build "$RUNNER_TEMP/pb-build"
           cmake --install "$RUNNER_TEMP/pb-build" --prefix "$RUNNER_TEMP/pb"
-      - name: paperboat toolkit install meshop, from this checkout
+      # Paperboat's CLI, as a user has it: Simplicial asks it for the toolkits (paperboat toolkit list)
+      - name: Paperboat's CLI
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/paperboat-cli" && cd "$RUNNER_TEMP/paperboat-cli"
+          gh release download -R paperboatlab/paperboat -p 'paperboat-cli_*_amd64.deb' -p SHA256SUMS
+          sha256sum -c --ignore-missing SHA256SUMS
+          dpkg-deb -x paperboat-cli_*_amd64.deb root
+          echo "$PWD/root/usr/bin" >> "$GITHUB_PATH"
+      - name: toolkit install meshop, from this checkout
         env:
           PAPERBOAT_HOME: ${{ runner.temp }}/home
         run: |
-          cd "$RUNNER_TEMP"   # outside any checkout: the installed paperboat, as a user has it
-          "$RUNNER_TEMP/pb/bin/paperboat" toolkit install meshop --path "$GITHUB_WORKSPACE"
-          "$RUNNER_TEMP/pb/bin/paperboat" toolkit list meshop | grep -q "meshop/"
+          cd "$RUNNER_TEMP"   # outside any checkout: the installed engine, as a user has it
+          "$RUNNER_TEMP/pb/bin/simplicial-engine" toolkit install meshop --path "$GITHUB_WORKSPACE"
+          "$RUNNER_TEMP/pb/bin/simplicial-engine" toolkit list meshop | grep -q "meshop/"

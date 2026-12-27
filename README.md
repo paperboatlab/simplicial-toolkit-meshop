@@ -23,10 +23,10 @@ Declare `toolkits = ["meshop"]` in `station.toml` and import `"meshop"` in `desc
 
 ## Build
 
-Against a Paperboat checkout or installed SDK (`-DCMAKE_PREFIX_PATH=<prefix>`):
+Against a [Simplicial](https://github.com/paperboatlab/simplicial) checkout:
 
 ```sh
-cmake -S . -B build -G Ninja -DPAPERBOAT_SOURCE_DIR=../paperboat
+cmake -S . -B build -G Ninja -DPAPERBOAT_SOURCE_DIR=../simplicial
 cmake --build build
 ```
 
@@ -38,7 +38,7 @@ ctest --test-dir build --output-on-failure
 
 ## CI
 
-[![ci](https://github.com/paperboatlab/simplicial-toolkit-meshop/actions/workflows/ci.yml/badge.svg?branch=dev)](https://github.com/paperboatlab/simplicial-toolkit-meshop/actions/workflows/ci.yml?query=branch%3Adev) builds the toolkit against `paperboat` (`dev`) and runs the mesh smoke tests.
+[![ci](https://github.com/paperboatlab/simplicial-toolkit-meshop/actions/workflows/ci.yml/badge.svg?branch=dev)](https://github.com/paperboatlab/simplicial-toolkit-meshop/actions/workflows/ci.yml?query=branch%3Adev) builds the toolkit against `simplicial` (`main`), runs the mesh smoke tests and installs it as a plugin on an installed Simplicial.
 
 ## Licence
 
